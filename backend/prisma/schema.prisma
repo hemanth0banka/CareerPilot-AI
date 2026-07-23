@@ -1,0 +1,144 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  savedJobs        SavedJob[]
+  applications     Application[]
+  resume           Resume?
+  resumeTemplates  ResumeTemplate[]
+  generatedResumes GeneratedResume[]
+}
+
+model Company {
+  id           String    @id @default(cuid())
+  name         String    @unique
+  provider     String
+  config       Json
+  enabled      Boolean   @default(true)
+  lastSyncedAt DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  jobs Job[]
+}
+
+model Job {
+  id String @id @default(cuid())
+
+  externalId  String
+  title       String
+  location    String?
+  description String?
+  employment  String?
+  department  String?
+  salary      String?
+  url         String
+  postedAt    DateTime
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  savedJobs        SavedJob[]
+  applications     Application[]
+  generatedResumes GeneratedResume[]
+
+  @@unique([companyId, externalId])
+}
+
+model SavedJob {
+  id String @id @default(cuid())
+
+  userId String
+  jobId  String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job  Job  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, jobId])
+}
+
+model Application {
+  id String @id @default(cuid())
+
+  status String  @default("APPLIED")
+  notes  String?
+
+  appliedAt DateTime @default(now())
+
+  userId String
+  jobId  String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job  Job  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, jobId])
+}
+
+model Resume {
+  id String @id @default(cuid())
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  fileName String
+  fileUrl  String
+
+  rawText String?
+
+  skills     Json?
+  experience Json?
+  education  Json?
+  projects   Json?
+
+  uploadedAt DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model ResumeTemplate {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  title   String
+  content String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model GeneratedResume {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  jobId String
+  job   Job    @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  title String
+
+  content String
+
+  score Int
+
+  createdAt DateTime @default(now())
+}
