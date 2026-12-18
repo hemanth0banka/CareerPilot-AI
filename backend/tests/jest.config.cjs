@@ -1,7 +1,8 @@
 module.exports = {
+  rootDir: '..',
   preset: 'ts-jest',
   testEnvironment: 'node',
-  testMatch: ['**/*.test.js'],
+  testMatch: ['<rootDir>/tests/**/*.test.js'],
   roots: ['<rootDir>/tests'],
   clearMocks: true,
 };
