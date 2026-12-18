@@ -1,5 +1,7 @@
 # CareerPilot-AI
 
+![CI](https://github.com/hemanth0banka/CareerPilot-AI/actions/workflows/ci.yml/badge.svg)
+
 An early-stage AI-assisted career and job-search application with a TypeScript/Express backend and React frontend.
 
 > **Project status:** the repository currently has a very small commit history. Treat this as an in-progress project rather than a production-ready service.
