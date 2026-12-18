@@ -28,3 +28,12 @@ Thumbs.db
 
 # Prisma local database
 prisma/dev.db
+# Preserve environment templates while ignoring real local env files
+!.env.example
+!**/.env.example
+
+# Uploaded local files
+uploads/
+*.log
+.DS_Store
+Thumbs.db
